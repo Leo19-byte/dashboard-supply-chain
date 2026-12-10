@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Supply Chain: resultados vs. presupuesto</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#16202a;--mute:#5d6b79;--line:#dde3e9;--ok:#0f766e;--bad:#b42318;--bud:#c3ccd6;--accent:#1f4e79}
+@media (prefers-color-scheme:dark){:root{--bg:#10161c;--card:#18212a;--ink:#e8edf2;--mute:#9aa8b6;--line:#2a3640;--ok:#2dd4bf;--bad:#f87171;--bud:#3a4856;--accent:#7fb2e5}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1060px;margin:0 auto;padding:24px 16px 40px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h1{font-size:1.5rem;margin:0;font-weight:650;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:2px 0 0;font-size:.9rem}
+label{font-size:.85rem;color:var(--mute);display:block;margin-bottom:4px}
+select{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}
+select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:12px}
+.kpi,.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:16px}
+.kpi small{color:var(--mute);display:block}
+.kpi strong{font-size:1.65rem;font-weight:650;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:12px;margin-bottom:12px}
+h2{font-size:1rem;margin:0 0 10px;font-weight:600}
+svg{width:100%;height:auto;display:block}
+svg text{fill:var(--mute);font-size:11px;font-family:inherit}
+.legend{display:flex;gap:14px;font-size:.82rem;color:var(--mute);margin-top:6px;flex-wrap:wrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:620px}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child,th:last-child,td:last-child{text-align:left}
+th{font-weight:600;color:var(--mute);font-size:.82rem}
+tfoot td{font-weight:650;border-bottom:0}
+.note{color:var(--mute);font-size:.82rem;margin-top:14px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Supply Chain: resultados vs. presupuesto</h1>
+    <p class="sub">Gasto operativo 2026, en miles de USD</p>
+  </div>
+  <div><label for="mes">Mes</label><select id="mes"></select></div>
+</header>
+<section class="kpis" id="kpis" aria-live="polite"></section>
+<section class="grid">
+  <div class="panel"><h2>Real vs. presupuesto por rubro</h2><div id="bars"></div>
+    <div class="legend"><span><i style="background:var(--bud)"></i>Presupuesto</span><span><i style="background:var(--ok)"></i>Real, dentro del presupuesto</span><span><i style="background:var(--bad)"></i>Real, sobre el presupuesto</span></div></div>
+  <div class="panel"><h2>Tendencia del gasto total</h2><div id="line"></div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Real</span><span><i style="background:var(--bud)"></i>Presupuesto</span></div></div>
+</section>
+<section class="panel"><h2>Detalle y comentarios de variación</h2>
+  <div class="tw"><table><thead><tr><th>Rubro</th><th>Presupuesto</th><th>Real</th><th>Variación</th><th>%</th><th>Comentario</th></tr></thead><tbody id="rows"></tbody><tfoot id="foot"></tfoot></table></div>
+</section>
+<p class="note">Datos ficticios creados para este ejemplo de portafolio. No corresponden a ninguna empresa real.</p>
+</main>
+<script>
+const M=["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre"];
+const R=[
+{n:"Transporte",b:420,f:[1.03,1.05,1.02,.99,1.06,1.09,1.07,1.04,1.02,1.08,1.11],o:"Tarifas de flete y volumen urgente por encima de lo previsto",u:"Tarifas dentro de lo acordado"},
+{n:"Almacenaje",b:260,f:[.98,.97,1,1.01,.99,.96,.97,1.02,1,.98,.99],o:"Mayor ocupación de bodega",u:"Ocupación controlada"},
+{n:"Mano de obra",b:610,f:[1.01,1,1.02,1.03,1.01,1.04,1.02,1,1.03,1.02,1.05],o:"Horas extra por picos de despacho",u:"Plantilla según plan"},
+{n:"Materiales",b:340,f:[.97,.99,.98,1,1.02,1.01,.99,.98,1.01,1.03,1.04],o:"Alza en precio de empaque",u:"Compras alineadas al plan"}];
+const real=(r,m)=>r.b*r.f[m];
+const tot=m=>({b:R.reduce((s,r)=>s+r.b,0),a:R.reduce((s,r)=>s+real(r,m),0)});
+const k=n=>"$"+Math.round(n).toLocaleString("en-US")+"K";
+const sg=n=>(n>0?"+":n<0?"−":"")+"$"+Math.abs(Math.round(n)).toLocaleString("en-US")+"K";
+const pc=n=>(n>0?"+":n<0?"−":"")+Math.abs(n).toFixed(1)+"%";
+const sel=document.getElementById("mes");
+M.forEach((x,i)=>sel.add(new Option(x,i)));sel.value=M.length-1;
+function render(){
+ const m=+sel.value,t=tot(m),v=t.a-t.b,p=v/t.b*100,c=v>0?"bad":"ok";
+ document.getElementById("kpis").innerHTML=
+  `<div class="kpi"><small>Gasto real</small><strong>${k(t.a)}</strong></div>
+   <div class="kpi"><small>Presupuesto</small><strong>${k(t.b)}</strong></div>
+   <div class="kpi"><small>Variación</small><strong class="${c}">${sg(v)}</strong></div>
+   <div class="kpi"><small>Variación %</small><strong class="${c}">${pc(p)}</strong></div>`;
+ const mx=Math.max(...R.map(r=>Math.max(r.b,real(r,m))))*1.08;let b="";
+ R.forEach((r,i)=>{const y=14+i*52,a=real(r,m),w=x=>x/mx*350;
+  b+=`<text x="0" y="${y+17}">${r.n}</text><rect x="100" y="${y}" width="${w(r.b)}" height="16" rx="2" fill="var(--bud)"/>
+  <rect x="100" y="${y+19}" width="${w(a)}" height="16" rx="2" fill="${a>r.b?"var(--bad)":"var(--ok)"}"/>
+  <text x="${104+w(Math.max(a,r.b))}" y="${y+28}">${k(a)}</text>`});
+ document.getElementById("bars").innerHTML=`<svg viewBox="0 0 520 224" role="img" aria-label="Gasto real contra presupuesto por rubro">${b}</svg>`;
+ const ser=M.map((_,i)=>tot(i)),vals=ser.flatMap(s=>[s.a,s.b]),lo=Math.min(...vals)*.985,hi=Math.max(...vals)*1.015;
+ const X=i=>40+i*(460/(M.length-1)),Y=v=>190-(v-lo)/(hi-lo)*160;
+ const path=key=>ser.map((s,i)=>(i?"L":"M")+X(i).toFixed(1)+" "+Y(s[key]).toFixed(1)).join(" ");
+ let g=[0,.5,1].map(f=>{const v=lo+(hi-lo)*f;return `<line x1="40" x2="500" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="0" y="${Y(v)+4}">${Math.round(v)}</text>`}).join("");
+ g+=M.map((x,i)=>i%2==0?`<text x="${X(i)-9}" y="212">${x.slice(0,3)}</text>`:"").join("");
+ document.getElementById("line").innerHTML=`<svg viewBox="0 0 520 224" role="img" aria-label="Tendencia mensual del gasto real y del presupuesto">${g}
+  <path d="${path("b")}" fill="none" stroke="var(--bud)" stroke-width="2.5"/><path d="${path("a")}" fill="none" stroke="var(--accent)" stroke-width="2.5"/>
+  <line x1="${X(m)}" x2="${X(m)}" y1="20" y2="190" stroke="var(--mute)" stroke-dasharray="3 3"/><circle cx="${X(m)}" cy="${Y(ser[m].a)}" r="5" fill="var(--accent)"/></svg>`;
+ document.getElementById("rows").innerHTML=R.map(r=>{const a=real(r,m),d=a-r.b,q=d/r.b*100,cl=d>0?"bad":"ok";
+  return `<tr><td>${r.n}</td><td>${k(r.b)}</td><td>${k(a)}</td><td class="${cl}">${sg(d)}</td><td class="${cl}">${pc(q)}</td><td>${q>2?r.o:r.u}</td></tr>`}).join("");
+ document.getElementById("foot").innerHTML=`<tr><td>Total</td><td>${k(t.b)}</td><td>${k(t.a)}</td><td class="${c}">${sg(v)}</td><td class="${c}">${pc(p)}</td><td></td></tr>`;
+}
+sel.onchange=render;render();
+</script>
+</body>
+</html>
