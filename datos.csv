@@ -1,0 +1,45 @@
+mes,rubro,presupuesto,real
+Enero,Transporte,420,433
+Enero,Almacenaje,260,255
+Enero,Mano de obra,610,616
+Enero,Materiales,340,330
+Febrero,Transporte,420,441
+Febrero,Almacenaje,260,252
+Febrero,Mano de obra,610,610
+Febrero,Materiales,340,337
+Marzo,Transporte,420,428
+Marzo,Almacenaje,260,260
+Marzo,Mano de obra,610,622
+Marzo,Materiales,340,333
+Abril,Transporte,420,416
+Abril,Almacenaje,260,263
+Abril,Mano de obra,610,628
+Abril,Materiales,340,340
+Mayo,Transporte,420,445
+Mayo,Almacenaje,260,257
+Mayo,Mano de obra,610,616
+Mayo,Materiales,340,347
+Junio,Transporte,420,458
+Junio,Almacenaje,260,250
+Junio,Mano de obra,610,634
+Junio,Materiales,340,343
+Julio,Transporte,420,449
+Julio,Almacenaje,260,252
+Julio,Mano de obra,610,622
+Julio,Materiales,340,337
+Agosto,Transporte,420,437
+Agosto,Almacenaje,260,265
+Agosto,Mano de obra,610,610
+Agosto,Materiales,340,333
+Septiembre,Transporte,420,428
+Septiembre,Almacenaje,260,260
+Septiembre,Mano de obra,610,628
+Septiembre,Materiales,340,343
+Octubre,Transporte,420,454
+Octubre,Almacenaje,260,255
+Octubre,Mano de obra,610,622
+Octubre,Materiales,340,350
+Noviembre,Transporte,420,466
+Noviembre,Almacenaje,260,257
+Noviembre,Mano de obra,610,641
+Noviembre,Materiales,340,354
